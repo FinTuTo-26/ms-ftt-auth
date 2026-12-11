@@ -1,6 +1,6 @@
 package com.fintuto.auth.filter;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.fintuto.auth.dtos.HttpGlobalResponseDTO;
 import com.fintuto.auth.service.JwtService;
 import io.jsonwebtoken.Claims;

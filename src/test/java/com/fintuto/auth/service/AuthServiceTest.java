@@ -2,6 +2,7 @@ package com.fintuto.auth.service;
 
 import com.fintuto.auth.dtos.authDTO.AuthResponseDTO;
 import com.fintuto.auth.dtos.authDTO.LoginRequestDTO;
+import com.fintuto.auth.dtos.authDTO.RecoverPasswordRequestDTO;
 import com.fintuto.auth.dtos.authDTO.RegisterRequestDTO;
 import com.fintuto.auth.entity.ConfiguracionUsuario;
 import com.fintuto.auth.entity.LogConexion;
@@ -27,6 +28,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -167,5 +169,86 @@ class AuthServiceTest {
 
         assertEquals(HttpStatus.UNAUTHORIZED, exception.getStatus());
         verify(logConexionRepository, never()).save(any(LogConexion.class));
+    }
+
+    @Test
+    void loginUsuarioNoExisteLanzaNoAutorizado() {
+        when(usuarioRepository.findByCorreo("nadie@test.com")).thenReturn(Optional.empty());
+
+        LoginRequestDTO request = LoginRequestDTO.builder()
+                .correo("nadie@test.com")
+                .password("secret123")
+                .build();
+
+        ApiException exception = assertThrows(ApiException.class, () -> authService.login(request));
+
+        assertEquals(HttpStatus.UNAUTHORIZED, exception.getStatus());
+        verify(logConexionRepository, never()).save(any(LogConexion.class));
+    }
+
+    @Test
+    void logoutRegistraLogConexion() {
+        Usuario usuario = Usuario.builder()
+                .idUsuario(9L)
+                .nombre("Luis")
+                .correo("luis@test.com")
+                .passwordHash("hash")
+                .rol("estudiante")
+                .fechaRegistro(LocalDate.now())
+                .build();
+        when(usuarioRepository.findById(9L)).thenReturn(Optional.of(usuario));
+
+        authService.logout(9L);
+
+        verify(logConexionRepository).save(argThat(log -> "logout".equals(log.getTipoAccion())));
+    }
+
+    @Test
+    void logoutUsuarioNoExisteLanzaNoEncontrado() {
+        when(usuarioRepository.findById(99L)).thenReturn(Optional.empty());
+
+        ApiException exception = assertThrows(ApiException.class, () -> authService.logout(99L));
+
+        assertEquals(HttpStatus.NOT_FOUND, exception.getStatus());
+    }
+
+    @Test
+    void recoverPasswordActualizaHashYRegistraLog() {
+        Usuario usuario = Usuario.builder()
+                .idUsuario(4L)
+                .nombre("Ana")
+                .correo("ana@test.com")
+                .passwordHash(passwordEncoder.encode("vieja123"))
+                .rol("estudiante")
+                .fechaRegistro(LocalDate.now())
+                .build();
+        when(usuarioRepository.findByCorreo("ana@test.com")).thenReturn(Optional.of(usuario));
+        when(usuarioRepository.save(any(Usuario.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        RecoverPasswordRequestDTO request = RecoverPasswordRequestDTO.builder()
+                .correo("ana@test.com")
+                .nuevaPassword("nueva12345")
+                .build();
+
+        authService.recoverPassword(request);
+
+        assertTrue(passwordEncoder.matches("nueva12345", usuario.getPasswordHash()));
+        verify(usuarioRepository).save(usuario);
+        verify(logConexionRepository).save(argThat(log -> "recuperar_password".equals(log.getTipoAccion())));
+    }
+
+    @Test
+    void recoverPasswordUsuarioNoExisteLanzaNoEncontrado() {
+        when(usuarioRepository.findByCorreo("nadie@test.com")).thenReturn(Optional.empty());
+
+        RecoverPasswordRequestDTO request = RecoverPasswordRequestDTO.builder()
+                .correo("nadie@test.com")
+                .nuevaPassword("nueva12345")
+                .build();
+
+        ApiException exception = assertThrows(ApiException.class, () -> authService.recoverPassword(request));
+
+        assertEquals(HttpStatus.NOT_FOUND, exception.getStatus());
+        verify(usuarioRepository, never()).save(any(Usuario.class));
     }
 }
