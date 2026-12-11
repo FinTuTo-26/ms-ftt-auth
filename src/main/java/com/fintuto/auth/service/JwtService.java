@@ -20,7 +20,7 @@ public class JwtService {
 
     public JwtService(
             @Value("${fintuto.security.jwt.secret}") String secret,
-            @Value("${fintuto.security.jwt.expiration-minutes:60}") long expirationMinutes) {
+            @Value("${fintuto.security.jwt.expiration-minutes:60}") Long expirationMinutes) {
         this.signingKey = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
         this.expirationMinutes = expirationMinutes;
     }
