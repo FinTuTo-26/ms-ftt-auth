@@ -28,7 +28,7 @@ public class LogConexion {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_log")
-    private long idLog;
+    private Long idLog;
 
     @ManyToOne
     @JoinColumn(name = "id_usuario", nullable = false)

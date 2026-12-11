@@ -28,7 +28,7 @@ public class Suscripcion {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_suscripcion")
-    private long idSuscripcion;
+    private Long idSuscripcion;
 
     @ManyToOne
     @JoinColumn(name = "id_usuario", nullable = false)

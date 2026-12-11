@@ -26,7 +26,7 @@ public class PerfilFinanciero {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_perfil")
-    private long idPerfil;
+    private Long idPerfil;
 
     @OneToOne
     @JoinColumn(name = "id_usuario", nullable = false)

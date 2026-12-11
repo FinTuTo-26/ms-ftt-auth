@@ -28,7 +28,7 @@ public class ConfiguracionUsuario {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_config")
-    private long idConfig;
+    private Long idConfig;
 
     @OneToOne
     @JoinColumn(name = "id_usuario", nullable = false)

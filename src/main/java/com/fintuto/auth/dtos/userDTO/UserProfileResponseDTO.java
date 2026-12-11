@@ -13,7 +13,7 @@ import java.time.LocalDate;
 @AllArgsConstructor
 public class UserProfileResponseDTO {
 
-    private long idUsuario;
+    private Long idUsuario;
     private String nombre;
     private String correo;
     private String rol;
