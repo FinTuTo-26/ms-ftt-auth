@@ -13,7 +13,7 @@ public class AuthResponseDTO {
 
     private String token;
     private String tokenType;
-    private long idUsuario;
+    private Long idUsuario;
     private String nombre;
     private String correo;
     private String rol;

@@ -8,6 +8,8 @@ import com.fintuto.auth.dtos.userDTO.UserProfileResponseDTO;
 import com.fintuto.auth.security.RequireRole;
 import com.fintuto.auth.service.UserProfileService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
@@ -21,13 +23,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/v1/auth/users")
+@RequiredArgsConstructor
 public class UserController {
 
     private final UserProfileService userProfileService;
 
-    public UserController(UserProfileService userProfileService) {
-        this.userProfileService = userProfileService;
-    }
 
     @GetMapping("/me")
     public ResponseEntity<HttpGlobalResponseDTO<UserProfileResponseDTO>> getMyProfile(
