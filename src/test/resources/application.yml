@@ -1,0 +1,8 @@
+spring:
+  cloud:
+    consul:
+      enabled: false
+      discovery:
+        enabled: false
+        register: false
+        health-check-enabled: false
